@@ -1,13 +1,27 @@
-# Weight journey
+# Reset
 
-A personal web app for tracking weight and the sweets other people bring.
+A personal weight and habit tracker that runs in the browser and installs on a phone's home screen.
 
-- Weigh-ins with a 7-day average, progress from the starting weight, and BMI
-- Daily log: work or day off, whether someone brought sweets, whether you ate any
-- Comparison of how often you eat sweets in each situation, and a weekly limit
-- "I'm tempted" 10-minute timer
+- **Today:** weight, steps, sweets and a note. Every field is optional and saves by itself.
+- **Treats:** a photo journal of what people bring in, with a rough calorie figure you can correct.
+- **Progress:** weight with a 7-day average, weekly and monthly averages, steps, and habits on work days.
+- **History:** a four-week calendar and every logged day, to edit or delete.
+- **Backup:** one file with everything, photos included. It also imports the journal and treats backups of the
+  first Reset app.
 
-Data stays in the browser on the device. Use Settings > Save backup to keep a copy.
+## Privacy
+
+Entries are kept in localStorage and photos in IndexedDB, on the device only. The page's content
+security policy blocks requests to any other site. Photos are shrunk before saving, which also
+removes hidden data such as location. Backup files are not encrypted.
+
+## Not connected yet
+
+- **Huawei Health Kit:** steps are typed in for now. The connection needs an approved developer
+  account and a small server to hold its secret.
+- **Food recognition from photos:** the name is typed in and a built-in list suggests calories.
+  A button can share the photo and a question with an AI app you choose.
+  An AI service also needs a small server, so that its key never reaches this code.
 
 ## Run
 

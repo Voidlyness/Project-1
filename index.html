@@ -1,113 +1,197 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
-<title>Weight journey</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#101a16">
+<title>Reset</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/192.png">
 <link rel="apple-touch-icon" href="icons/192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="src/style.css">
 </head>
 <body>
+<div class="topbar"><div class="brand"><span class="mark" aria-hidden="true">r.</span><strong>reset<i>.</i></strong></div><a href="#settings" class="gear" id="gear" aria-label="Settings and backup">⚙</a></div>
 <main>
-  <div id="home" hidden>
-    <header>
-      <h1>Weight journey</h1>
-      <button id="open-settings" class="quiet">Settings</button>
+  <div id="today" class="view" hidden>
+    <header class="datebar">
+      <button id="day-prev" class="icon" aria-label="Previous day">‹</button>
+      <label><span id="day-name"></span><input type="date" id="day-date" aria-label="Choose a day"></label>
+      <button id="day-next" class="icon" aria-label="Next day">›</button>
     </header>
 
-    <section id="progress">
-      <p class="hero"><span id="now-kg"></span><small> kg</small></p>
-      <p id="change"></p>
-      <p id="goal" class="muted"></p>
-      <form id="weight-form">
-        <label>Date <input type="date" id="weight-date" required></label>
-        <label>Weight (kg) <input id="weight-kg" inputmode="decimal" autocomplete="off" required></label>
-        <button>Save</button>
-      </form>
-      <p id="weight-msg" class="msg" role="status"></p>
+    <section class="hero">
+      <div class="hero-top">
+        <div><p class="label">7-day average</p><p class="big"><span id="now-kg"></span><small> kg</small></p><p id="change"></p></div>
+        <div id="ring" role="img" hidden><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="45" class="base"></circle><circle id="ring-fill" cx="55" cy="55" r="45" pathLength="100" transform="rotate(-90 55 55)"></circle></svg><div><b id="ring-pct"></b><small>of goal</small></div></div>
+      </div>
+      <dl id="hero-stats"></dl>
+      <p id="next-goal"></p>
     </section>
 
-    <section id="tempt">
-      <button id="tempted" class="big">I'm tempted</button>
+    <section>
+      <h2>Quick check-in</h2>
+      <div class="stack">
+        <div class="field"><label for="in-weight">Weight, kg</label><div class="stepper"><button id="minus" aria-label="0.1 kg less">−</button><input id="in-weight" inputmode="decimal" enterkeyhint="done" autocomplete="off"><button id="plus" aria-label="0.1 kg more">+</button></div></div>
+        <label class="field">Steps<input id="in-steps" inputmode="numeric" enterkeyhint="done" autocomplete="off"></label>
+      </div>
+      <p id="in-error" class="error" role="alert"></p>
+      <div class="question"><p>Today is a</p><div class="choices" data-field="work">
+        <button data-value="true">Work day</button><button data-value="false">Day off</button></div></div>
+      <div id="ask-sweets">
+        <div class="question"><p>Sweets around?</p><div class="choices" data-field="offered">
+          <button data-value="true">Yes</button><button data-value="false">No</button></div></div>
+        <div class="question"><p>Did you have any?</p><div class="choices" data-field="ate">
+          <button data-value="0">None</button><button data-value="1">A bit</button><button data-value="2">A lot</button></div></div>
+      </div>
+      <p id="sweets-from-journal" class="muted"></p>
+      <label class="field">Note<textarea id="in-note" rows="2" maxlength="2000"></textarea></label>
+      <p class="muted small">Everything here is optional and saves by itself. Tap an answer again to clear it.</p>
+    </section>
+
+    <section class="actions">
+      <button class="main" data-add="camera">Photograph a treat</button>
+      <button id="tempted">Tempted? Wait 10 minutes</button>
       <div id="timer" hidden>
         <p class="clock" id="clock" role="timer"></p>
         <p id="timer-text"></p>
-        <button id="timer-stop" class="quiet"></button>
+        <button id="timer-stop"></button>
       </div>
-    </section>
-
-    <section id="log">
-      <h2>Daily log</h2>
-      <form id="day-form">
-        <label>Date <input type="date" id="day-date" required></label>
-        <fieldset><legend>What kind of day?</legend><div class="choices">
-          <label><input type="radio" name="work" value="1" required><span>Work</span></label>
-          <label><input type="radio" name="work" value="0"><span>Day off</span></label>
-        </div></fieldset>
-        <fieldset><legend>Did someone bring sweets?</legend><div class="choices">
-          <label><input type="radio" name="offered" value="1" required><span>Yes</span></label>
-          <label><input type="radio" name="offered" value="0"><span>No</span></label>
-        </div></fieldset>
-        <fieldset><legend>Did you eat any sweets?</legend><div class="choices">
-          <label><input type="radio" name="ate" value="0" required><span>None</span></label>
-          <label><input type="radio" name="ate" value="1"><span>A bit</span></label>
-          <label><input type="radio" name="ate" value="2"><span>A lot</span></label>
-        </div></fieldset>
-        <button id="day-save">Save day</button>
-        <button type="button" id="day-delete" class="quiet" hidden>Delete this day</button>
-      </form>
-      <p id="day-msg" class="msg" role="status"></p>
-      <p id="budget"></p>
-    </section>
-
-    <section>
-      <h2>Weight over time</h2>
-      <div class="legend"><span><i class="dot"></i>Weigh-in</span><span><i class="line"></i>7-day average</span></div>
-      <div id="chart"></div>
-      <details><summary>All weigh-ins</summary>
-        <table><thead><tr><th>Date</th><th>Weight</th><th>Average</th><th></th></tr></thead><tbody id="weights"></tbody></table>
-      </details>
-    </section>
-
-    <section>
-      <h2>BMI</h2>
-      <p class="stat"><span id="bmi"></span> <small id="bmi-cat"></small></p>
-      <div id="bmi-bar" aria-hidden="true"></div>
-      <p id="bmi-range"></p>
-      <p class="muted">BMI can't tell muscle from fat, so it can read high if you train a lot. Your waist and the weight trend tell you more.</p>
-    </section>
-
-    <section>
-      <h2>When do you eat sweets?</h2>
-      <div id="patterns"></div>
     </section>
   </div>
 
-  <section id="setup" hidden>
-    <h1 id="setup-title">Set up</h1>
-    <form id="setup-form">
-      <label>Starting weight (kg) <input id="s-start" inputmode="decimal" autocomplete="off" required></label>
-      <label>Start date <input id="s-date" type="date" required></label>
-      <label>Height (cm) <input id="s-height" inputmode="decimal" autocomplete="off" required></label>
-      <label>Goal weight (kg), optional <input id="s-goal" inputmode="decimal" autocomplete="off"></label>
-      <label>Days with sweets you allow per week <input id="s-budget" type="number" min="0" max="7" step="1" required></label>
-      <fieldset><legend>Your usual work days</legend><div class="choices" id="s-workdays"></div></fieldset>
-      <label>Why are you doing this? Shown when you're tempted <input id="s-reason" maxlength="200" autocomplete="off"></label>
-      <p id="setup-msg" class="msg" role="alert"></p>
-      <button>Save</button>
-      <button type="button" id="setup-cancel" class="quiet">Cancel</button>
-    </form>
-    <h2>Backup</h2>
-    <p class="muted">Your data is only on this device. Save a backup now and then.</p>
-    <button id="export" class="quiet">Save backup</button>
-    <label class="file quiet">Restore backup<input id="import" type="file" accept=".json,application/json"></label>
-    <p id="backup-msg" class="msg" role="status"></p>
-  </section>
+  <div id="treats" class="view" hidden>
+    <header><h1>Treats</h1></header>
+    <div class="actions row3">
+      <button class="main" data-add="camera">Camera</button>
+      <button data-add="gallery">Gallery</button>
+      <button data-add="none">No photo</button>
+    </div>
+    <div class="choices" id="filter"><button data-filter="all">All</button><button data-filter="passed">Passed</button><button data-filter="had">Had some</button></div>
+    <div id="journal"></div>
+    <button id="older" hidden>Show older</button>
+  </div>
+
+  <div id="progress" class="view" hidden>
+    <header><h1>Progress</h1></header>
+    <div class="choices" id="range"><button data-days="30">30 days</button><button data-days="90">90 days</button><button data-days="0">All</button></div>
+    <section>
+      <h2>Weight</h2>
+      <div class="legend"><span><i class="dot"></i>Weigh-in</span><span><i class="line"></i>7-day average</span></div>
+      <div id="weight-chart" class="chart"></div>
+      <details><summary>Weigh-ins</summary><table><thead><tr><th>Date</th><th>kg</th><th>Average</th></tr></thead><tbody id="weights"></tbody></table></details>
+    </section>
+    <section>
+      <h2>Average weight by week and month</h2>
+      <div class="pair" id="trend"></div>
+      <p class="muted small">These always show your latest periods.</p>
+    </section>
+    <section>
+      <h2>Steps</h2>
+      <p class="stat" id="steps-avg"></p>
+      <div id="steps-chart" class="chart"></div>
+      <details id="steps-more"><summary>Values</summary><table><thead><tr><th id="steps-unit"></th><th>Steps</th></tr></thead><tbody id="steps-table"></tbody></table></details>
+    </section>
+    <section>
+      <h2>Work days with sweets around</h2>
+      <div class="legend"><span><i class="box passed"></i>Passed</span><span><i class="box had"></i>Had some</span></div>
+      <div id="habit-chart" class="chart"></div>
+      <details id="habit-more"><summary>Values</summary><table><thead><tr><th id="habit-unit"></th><th>Passed</th><th>Had some</th></tr></thead><tbody id="habit-table"></tbody></table></details>
+    </section>
+    <section>
+      <h2>When you have sweets</h2>
+      <div id="patterns"></div>
+    </section>
+    <section>
+      <h2>BMI</h2>
+      <p class="stat"><span id="bmi"></span> <small id="bmi-cat"></small></p>
+      <p id="bmi-range"></p>
+      <p class="muted small">BMI can't tell muscle from fat, so it can read high in active people.</p>
+    </section>
+  </div>
+
+  <div id="history" class="view" hidden>
+    <header><h1>History</h1></header>
+    <section>
+      <h2>Last four weeks</h2>
+      <div id="calendar"></div>
+      <div class="legend"><span><i class="box passed"></i>No sweets</span><span><i class="box had"></i>Had some</span><span><i class="box off"></i>Not answered</span></div>
+    </section>
+    <section>
+      <h2>Days</h2>
+      <div id="days"></div>
+      <button id="more-days" hidden>Show older</button>
+    </section>
+  </div>
+
+  <div id="settings" class="view" hidden>
+    <header><h1 id="settings-title">Settings</h1></header>
+    <section>
+      <form id="profile">
+        <div class="pair">
+          <label class="field">Starting weight, kg<input id="s-start" inputmode="decimal" autocomplete="off" required></label>
+          <label class="field">Start date<input id="s-date" type="date" required></label>
+        </div>
+        <label class="field">Height, cm<input id="s-height" inputmode="decimal" autocomplete="off" required></label>
+        <div class="pair">
+          <label class="field">First goal, kg<input id="s-goal1" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+          <label class="field">Second goal, kg<input id="s-goal2" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+        </div>
+        <fieldset><legend>Usual work days</legend><div class="choices" id="s-workdays"></div></fieldset>
+        <label class="field">Your reason, shown when you're tempted<input id="s-reason" maxlength="200" autocomplete="off" placeholder="Optional"></label>
+        <p id="s-error" class="error" role="alert"></p>
+        <button class="main">Save</button>
+      </form>
+    </section>
+    <section id="look">
+      <h2>Appearance</h2>
+      <div class="choices" id="theme"><button data-theme-set="dark">Dark</button><button data-theme-set="light">Light</button></div>
+    </section>
+    <section>
+      <h2>Backup</h2>
+      <p class="muted">Your entries and photos are only on this device. Clearing the browser's data deletes them, so save a backup now and then. The file isn't encrypted.</p>
+      <div class="pair">
+        <button id="export">Save backup</button>
+        <button id="import">Restore backup</button>
+      </div>
+      <button id="csv">Export days as CSV</button>
+      <p class="muted small">Restore also takes the two backup files from the Reset app made with ChatGPT, and adds them to what you have here.</p>
+      <p id="backup-msg" class="muted" role="status"></p>
+    </section>
+  </div>
 </main>
-<script type="module" src="app.js"></script>
+
+<nav id="nav" hidden>
+  <a href="#today">Today</a><a href="#treats">Treats</a><a href="#progress">Progress</a><a href="#history">History</a>
+</nav>
+
+<dialog id="treat">
+  <form id="treat-form">
+    <img id="t-photo" alt="The treat" hidden>
+    <div class="choices" id="t-had"><button type="button" data-had="false">Passed</button><button type="button" data-had="true">Had some</button></div>
+    <label class="field">What is it?<input id="t-name" list="foods" maxlength="100" autocomplete="off" placeholder="Optional"></label>
+    <datalist id="foods"></datalist>
+    <div class="pair">
+      <label class="field">Serving<input id="t-serving" maxlength="70" autocomplete="off" placeholder="Optional"></label>
+      <label class="field">Rough kcal<input id="t-kcal" inputmode="numeric" autocomplete="off" placeholder="Optional"></label>
+    </div>
+    <p id="t-source" class="muted small"></p>
+    <button type="button" id="t-ask">Ask an AI app about it</button>
+    <label class="field">Date<input id="t-date" type="date" required></label>
+    <label class="field">Note<input id="t-note" maxlength="500" autocomplete="off" placeholder="Optional"></label>
+    <p id="t-error" class="error" role="alert"></p>
+    <button class="main">Save</button>
+    <div class="pair"><button type="button" id="t-cancel">Cancel</button><button type="button" id="t-delete">Delete</button></div>
+  </form>
+</dialog>
+
+<dialog id="viewer"><img id="viewer-img" alt="The treat, full size"><button id="viewer-close">Close</button></dialog>
+
+<input type="file" id="file-camera" accept="image/*" capture="environment" hidden>
+<input type="file" id="file-gallery" accept="image/*" hidden>
+<input type="file" id="file-backup" accept=".json,application/json" hidden>
+<p id="toast" role="status"></p>
+<script type="module" src="src/app.js"></script>
 </body>
 </html>
