@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<title>Weight journey</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div id="home" hidden>
+    <header>
+      <h1>Weight journey</h1>
+      <button id="open-settings" class="quiet">Settings</button>
+    </header>
+
+    <section id="progress">
+      <p class="hero"><span id="now-kg"></span><small> kg</small></p>
+      <p id="change"></p>
+      <p id="goal" class="muted"></p>
+      <form id="weight-form">
+        <label>Date <input type="date" id="weight-date" required></label>
+        <label>Weight (kg) <input id="weight-kg" inputmode="decimal" autocomplete="off" required></label>
+        <button>Save</button>
+      </form>
+      <p id="weight-msg" class="msg" role="status"></p>
+    </section>
+
+    <section id="tempt">
+      <button id="tempted" class="big">I'm tempted</button>
+      <div id="timer" hidden>
+        <p class="clock" id="clock" role="timer"></p>
+        <p id="timer-text"></p>
+        <button id="timer-stop" class="quiet"></button>
+      </div>
+    </section>
+
+    <section id="log">
+      <h2>Daily log</h2>
+      <form id="day-form">
+        <label>Date <input type="date" id="day-date" required></label>
+        <fieldset><legend>What kind of day?</legend><div class="choices">
+          <label><input type="radio" name="work" value="1" required><span>Work</span></label>
+          <label><input type="radio" name="work" value="0"><span>Day off</span></label>
+        </div></fieldset>
+        <fieldset><legend>Did someone bring sweets?</legend><div class="choices">
+          <label><input type="radio" name="offered" value="1" required><span>Yes</span></label>
+          <label><input type="radio" name="offered" value="0"><span>No</span></label>
+        </div></fieldset>
+        <fieldset><legend>Did you eat any sweets?</legend><div class="choices">
+          <label><input type="radio" name="ate" value="0" required><span>None</span></label>
+          <label><input type="radio" name="ate" value="1"><span>A bit</span></label>
+          <label><input type="radio" name="ate" value="2"><span>A lot</span></label>
+        </div></fieldset>
+        <button id="day-save">Save day</button>
+        <button type="button" id="day-delete" class="quiet" hidden>Delete this day</button>
+      </form>
+      <p id="day-msg" class="msg" role="status"></p>
+      <p id="budget"></p>
+    </section>
+
+    <section>
+      <h2>Weight over time</h2>
+      <div class="legend"><span><i class="dot"></i>Weigh-in</span><span><i class="line"></i>7-day average</span></div>
+      <div id="chart"></div>
+      <details><summary>All weigh-ins</summary>
+        <table><thead><tr><th>Date</th><th>Weight</th><th>Average</th><th></th></tr></thead><tbody id="weights"></tbody></table>
+      </details>
+    </section>
+
+    <section>
+      <h2>BMI</h2>
+      <p class="stat"><span id="bmi"></span> <small id="bmi-cat"></small></p>
+      <div id="bmi-bar" aria-hidden="true"></div>
+      <p id="bmi-range"></p>
+      <p class="muted">BMI can't tell muscle from fat, so it can read high if you train a lot. Your waist and the weight trend tell you more.</p>
+    </section>
+
+    <section>
+      <h2>When do you eat sweets?</h2>
+      <div id="patterns"></div>
+    </section>
+  </div>
+
+  <section id="setup" hidden>
+    <h1 id="setup-title">Set up</h1>
+    <form id="setup-form">
+      <label>Starting weight (kg) <input id="s-start" inputmode="decimal" autocomplete="off" required></label>
+      <label>Start date <input id="s-date" type="date" required></label>
+      <label>Height (cm) <input id="s-height" inputmode="decimal" autocomplete="off" required></label>
+      <label>Goal weight (kg), optional <input id="s-goal" inputmode="decimal" autocomplete="off"></label>
+      <label>Days with sweets you allow per week <input id="s-budget" type="number" min="0" max="7" step="1" required></label>
+      <fieldset><legend>Your usual work days</legend><div class="choices" id="s-workdays"></div></fieldset>
+      <label>Why are you doing this? Shown when you're tempted <input id="s-reason" maxlength="200" autocomplete="off"></label>
+      <p id="setup-msg" class="msg" role="alert"></p>
+      <button>Save</button>
+      <button type="button" id="setup-cancel" class="quiet">Cancel</button>
+    </form>
+    <h2>Backup</h2>
+    <p class="muted">Your data is only on this device. Save a backup now and then.</p>
+    <button id="export" class="quiet">Save backup</button>
+    <label class="file quiet">Restore backup<input id="import" type="file" accept=".json,application/json"></label>
+    <p id="backup-msg" class="msg" role="status"></p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
