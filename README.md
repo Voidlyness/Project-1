@@ -19,9 +19,6 @@ removes hidden data such as location. Backup files are not encrypted.
 
 - **Huawei Health Kit:** steps are typed in for now. The connection needs an approved developer
   account and a small server to hold its secret.
-- **Food recognition from photos:** the name is typed in and a built-in list suggests calories.
-  A button can share the photo and a question with an AI app you choose.
-  An AI service also needs a small server, so that its key never reaches this code.
 
 ## Run
 

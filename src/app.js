@@ -227,7 +227,6 @@ function openTreat(treat, blob = null) {
   $('t-name').value = treat?.name ?? '';
   $('t-kcal').value = treat?.kcal ?? '';
   $('t-serving').value = treat?.serving ?? '';
-  $('t-ask').hidden = img.hidden;
   $('t-date').value = treat?.date ?? (location.hash === '#treats' ? today : day);
   $('t-date').max = today;
   $('t-note').value = treat?.note ?? '';
@@ -262,23 +261,6 @@ $('t-kcal').oninput = () => {
   $('t-source').textContent = '';
 };
 $('t-serving').oninput = () => { editing.kcalTyped = true; };
-const AI_PROMPT = 'Identify the food in this photo, suggest a plausible serving size, and give a rough calorie range per serving with your assumptions. If the photo does not show enough, say so. Do not estimate any calorie deficit or weight loss.';
-$('t-ask').onclick = async () => {
-  // Nothing leaves the phone unless you pick an app in the share sheet.
-  try {
-    const blob = editing.blob ?? await S.getPhoto(editing.id);
-    const share = { files: [new File([blob], 'treat.jpg', { type: 'image/jpeg' })], text: AI_PROMPT };
-    if (navigator.canShare?.(share)) { await navigator.share(share); return; }
-  } catch (err) {
-    if (err.name === 'AbortError') return;
-  }
-  try {
-    await navigator.clipboard.writeText(AI_PROMPT);
-    $('t-source').textContent = 'Question copied. Paste it in your AI app with the photo, then type its estimate here.';
-  } catch {
-    $('t-source').textContent = AI_PROMPT;
-  }
-};
 $('t-photo').onclick = () => { $('viewer-img').src = $('t-photo').src; $('viewer').showModal(); };
 $('viewer').onclick = () => $('viewer').close();
 $('t-cancel').onclick = () => $('treat').close();
